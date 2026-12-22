@@ -55,6 +55,21 @@ public class AuthController(ISender mediator) : ControllerBase
         return result.IsSuccess ? NoContent() : ToProblem(result.Error!);
     }
 
+    // Always 204, registered or not - no account enumeration.
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordCommand command, CancellationToken ct)
+    {
+        var result = await mediator.Send(command, ct);
+        return result.IsSuccess ? NoContent() : ToProblem(result.Error!);
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand command, CancellationToken ct)
+    {
+        var result = await mediator.Send(command, ct);
+        return result.IsSuccess ? NoContent() : ToProblem(result.Error!);
+    }
+
     private ObjectResult ToProblem(Error error)
     {
         var status = error.Code switch

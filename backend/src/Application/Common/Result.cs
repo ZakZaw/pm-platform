@@ -52,6 +52,9 @@ public static class AuthErrors
 
     public static readonly Error AccountLocked =
         new("Auth.AccountLocked", "Too many failed sign-in attempts. Try again in 15 minutes.");
+
+    public static readonly Error InvalidResetToken =
+        new("Auth.InvalidResetToken", "This reset link is invalid or has expired. Request a new one.");
 }
 
 public static class OrgErrors

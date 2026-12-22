@@ -148,6 +148,79 @@ public class AuthTests(ApiFixture fx)
         await TestApi.ExpectAsync(await RefreshAsync(otherRefresh), HttpStatusCode.OK);
     }
 
+    /// <summary>
+    /// Requests a reset link, then swaps the stored hash for one of a known
+    /// plain token (the real one only goes out by email).
+    /// </summary>
+    private async Task<string> IssueResetTokenAsync(TestUser user)
+    {
+        var resp = await Api.Anonymous().PostAsJsonAsync("/api/v1/auth/forgot-password", new { email = user.Email });
+        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+
+        var plain = $"reset-{Guid.NewGuid():N}";
+        await Api.WithDbAsync(async db =>
+        {
+            var token = await db.PasswordResetTokens.SingleAsync(t => t.UserId == user.Id && t.UsedAt == null);
+            token.TokenHash = Domain.Entities.PasswordResetToken.Hash(plain);
+            await db.SaveChangesAsync();
+        });
+        return plain;
+    }
+
+    private Task<HttpResponseMessage> ResetAsync(string token, string newPassword) =>
+        Api.Anonymous().PostAsJsonAsync("/api/v1/auth/reset-password", new { token, newPassword });
+
+    [Fact]
+    public async Task Forgot_password_for_an_unknown_email_is_a_silent_204()
+    {
+        var resp = await Api.Anonymous().PostAsJsonAsync("/api/v1/auth/forgot-password",
+            new { email = $"nobody-{Guid.NewGuid():N}@example.test" });
+        Assert.Equal(HttpStatusCode.NoContent, resp.StatusCode);
+    }
+
+    [Fact]
+    public async Task Reset_password_changes_the_password_and_revokes_sessions()
+    {
+        var user = await Api.RegisterAsync();
+        var (_, refresh) = await LoginAsync(user);
+        var token = await IssueResetTokenAsync(user);
+
+        Assert.Equal(HttpStatusCode.NoContent, (await ResetAsync(token, "brand-new-password")).StatusCode);
+
+        // Old sessions are dead, the old password no longer works, the new one does.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await RefreshAsync(refresh)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Api.Anonymous().PostAsJsonAsync("/api/v1/auth/login",
+            new { email = user.Email, password = user.Password })).StatusCode);
+        await TestApi.ExpectAsync(await Api.Anonymous().PostAsJsonAsync("/api/v1/auth/login",
+            new { email = user.Email, password = "brand-new-password" }), HttpStatusCode.OK);
+
+        // The link is single-use.
+        Assert.Equal(HttpStatusCode.BadRequest, (await ResetAsync(token, "another-password")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Requesting_a_new_reset_link_invalidates_the_previous_one()
+    {
+        var user = await Api.RegisterAsync();
+        var first = await IssueResetTokenAsync(user);
+        await IssueResetTokenAsync(user);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await ResetAsync(first, "brand-new-password")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Reset_password_with_an_expired_or_unknown_token_is_rejected()
+    {
+        var user = await Api.RegisterAsync();
+        var token = await IssueResetTokenAsync(user);
+        await Api.WithDbAsync(db => db.PasswordResetTokens
+            .Where(t => t.UserId == user.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.ExpiresAt, DateTime.UtcNow.AddMinutes(-1))));
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await ResetAsync(token, "brand-new-password")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await ResetAsync("not-a-real-token", "brand-new-password")).StatusCode);
+    }
+
     [Fact]
     public async Task Register_with_a_one_character_password_is_a_400_problem()
     {

@@ -67,6 +67,9 @@ export function LoginPage() {
           required
           autoComplete="current-password"
         />
+        <div className="auth-page-aside">
+          <Link to="/forgot-password" state={{ email }}>Forgot password?</Link>
+        </div>
         {error && <p className="auth-page-error">{error}</p>}
         <Button type="submit" size="lg" block disabled={submitting} className="auth-page-submit">
           {submitting ? 'Signing in…' : 'Sign in'}

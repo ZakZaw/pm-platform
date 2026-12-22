@@ -97,6 +97,32 @@
   height: 42px;
 }
 
+/* "Forgot password?" sits right under the password field. */
+.auth-page-aside {
+  margin-top: calc(-1 * var(--s-5));
+  display: flex;
+  justify-content: flex-end;
+  font-size: var(--fs-sm);
+}
+
+.auth-page-aside a {
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+
+.auth-page-aside a:hover {
+  text-decoration: underline;
+}
+
+.auth-page-note {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-relaxed);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
 .auth-page-submit {
   margin-top: var(--s-3);
 }

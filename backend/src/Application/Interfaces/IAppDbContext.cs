@@ -8,6 +8,7 @@ public interface IAppDbContext
 {
     DbSet<User> Users { get; }
     DbSet<RefreshToken> RefreshTokens { get; }
+    DbSet<PasswordResetToken> PasswordResetTokens { get; }
     DbSet<Organization> Organizations { get; }
     DbSet<OrgMembership> OrgMemberships { get; }
     DbSet<Invitation> Invitations { get; }

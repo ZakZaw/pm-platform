@@ -54,4 +54,20 @@ public class ConsoleEmailService(
             string.Join(",", toEmails), organiserFullName, subject, icsBody);
         return Task.CompletedTask;
     }
+
+    public Task SendPasswordResetAsync(
+        string toEmail,
+        string fullName,
+        string resetToken,
+        DateTime expiresAtUtc,
+        CancellationToken ct = default)
+    {
+        var resetUrl = $"{_frontendBaseUrl}/reset-password?token={Uri.EscapeDataString(resetToken)}";
+
+        logger.LogInformation(
+            "[password-reset] to={Email} name=\"{Name}\" expires={Expires:O} link={Link}",
+            toEmail, fullName, expiresAtUtc, resetUrl);
+
+        return Task.CompletedTask;
+    }
 }

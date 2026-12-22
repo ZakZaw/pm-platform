@@ -5,6 +5,10 @@ export const authApi = {
   register: (body) => apiClient.post('/auth/register', body).then((r) => r.data),
   login: (body) => apiClient.post('/auth/login', body).then((r) => r.data),
   me: () => apiClient.get('/users/me').then((r) => r.data),
+  /** Always resolves (204) whether or not the email is registered. */
+  forgotPassword: (email) => apiClient.post('/auth/forgot-password', { email }),
+  resetPassword: (token, newPassword) =>
+    apiClient.post('/auth/reset-password', { token, newPassword }),
 };
 
 /**

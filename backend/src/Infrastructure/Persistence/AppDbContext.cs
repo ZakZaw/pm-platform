@@ -16,6 +16,7 @@ public class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<OrgMembership> OrgMemberships => Set<OrgMembership>();
     public DbSet<Invitation> Invitations => Set<Invitation>();

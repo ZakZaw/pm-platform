@@ -25,4 +25,12 @@ public interface IEmailService
         string bodyMd,
         string icsBody,
         CancellationToken ct = default);
+
+    /// <summary>Send a "reset your password" link carrying the one-time plain token.</summary>
+    Task SendPasswordResetAsync(
+        string toEmail,
+        string fullName,
+        string resetToken,
+        DateTime expiresAtUtc,
+        CancellationToken ct = default);
 }

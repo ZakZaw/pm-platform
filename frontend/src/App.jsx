@@ -2,6 +2,8 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
+import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage';
 import { AcceptInvitePage } from '@/pages/auth/AcceptInvitePage';
 import { MyWorkPage } from '@/pages/dashboard/MyWorkPage';
 import { HomePage } from '@/pages/home/HomePage';
@@ -94,6 +96,8 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/invitations/:token" element={<AcceptInvitePage />} />
           <Route path="/share/roadmap/:token" element={<RoadmapPublicPage />} />
           <Route path="/meetings/guest/:token" element={<GuestMeetingPage />} />
